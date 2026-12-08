@@ -309,7 +309,7 @@ export function createRenderer(canvas, random) {
     ctx.fillText('GARUDA  vs  KOMODO', VIEW.width / 2, 296);
     ctx.fillStyle = 'rgba(244,247,242,0.9)';
     ctx.font = '18px system-ui, sans-serif';
-    ctx.fillText('Two minutes. Five a side. First to four ends it early.', VIEW.width / 2, 340);
+    ctx.fillText('Two minutes. Eleven a side. First to four ends it early.', VIEW.width / 2, 340);
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 22px system-ui, sans-serif';
     ctx.fillText('Press Enter or click to kick off', VIEW.width / 2, 420);

@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/best-soccer-game-20261207-1600/nestleskorki-crypto/best-soccer-game-entry/rank.svg)](https://make.fun/c/best-soccer-game-20261207-1600)
 [![reward](https://make.fun/badge/best-soccer-game-20261207-1600/nestleskorki-crypto/best-soccer-game-entry/reward.svg)](https://make.fun/c/best-soccer-game-20261207-1600)
 
-A five-a-side soccer game for the [make.fun best soccer game bounty](https://make.fun/c/best-soccer-game-20261207-1600): Garuda (red) against Komodo (navy) in a two-minute derby on a marked pitch, with a crowd that reacts to every goal.
+An eleven-a-side soccer game for the [make.fun best soccer game bounty](https://make.fun/c/best-soccer-game-20261207-1600): Garuda (red) against Komodo (navy) in a two-minute derby on a marked pitch, with a crowd that reacts to every goal.
 
 ## Play it
 

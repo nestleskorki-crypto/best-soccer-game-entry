@@ -88,13 +88,15 @@ function resetPositions(state, kickTeam) {
         skin: TEAMS[team].skin[slot],
         kickX: x,
         kickY: y,
-        // The wing a forward attacks down: one forward goes left, the other
-        // right, so shots come across the keeper instead of straight at them.
-        wing: slot === 3 ? 110 : slot === 4 ? -110 : 0,
+        // The wing a carrier attacks down: each player goes down the wing on
+        // their own side, so shots come across the keeper instead of straight
+        // at them. Central players (the keeper, a central midfielder) go
+        // straight.
+        wing: spot.y < 0.5 ? -110 : spot.y > 0.5 ? 110 : 0,
       });
     }
   }
-  const kickers = state.players.filter((p) => p.team === kickTeam && p.slot === 3);
+  const kickers = state.players.filter((p) => p.team === kickTeam && p.slot === 9);
   const kicker = kickers[0];
   // The other team must stay outside the centre circle at kick-off: push any
   // of its players that stand too close to the spot radially out to 140 px.
@@ -121,7 +123,12 @@ function resetPositions(state, kickTeam) {
   state.ball.zv = 0;
   state.ball.owner = kicker;
   state.ball.lastTouch = kicker;
-  state.controlled = state.players.find((p) => p.team === 0 && p.slot === 3) || null;
+  // The kick-off taker passes first: a kick-off is a pass back to a
+  // midfielder, not a dribble into the press. decidePlayer spends this flag
+  // on the taker's first touch; stepWorld clears it if the ball is lost.
+  state.kickoffTaker = kicker;
+  state.kickoffStep = state.stepCount || 0;
+  state.controlled = state.players.find((p) => p.team === 0 && p.slot === 9) || null;
   state.charge = 0;
   state.events = [];
 }
@@ -153,6 +160,13 @@ function stepWorld(state, dt, move, sprint, click, shot) {
     state.clock = 0;
     state.screen = 'over';
     return EVENT_FULL_TIME;
+  }
+
+  // The kick-off flag expires: after three seconds, or once someone else has
+  // the ball, the taker is just another carrier.
+  if (state.kickoffTaker && ((state.stepCount || 0) - (state.kickoffStep || 0) > 180
+    || (state.ball.owner && state.ball.owner !== state.kickoffTaker))) {
+    state.kickoffTaker = null;
   }
 
   const controlled = state.controlled;
@@ -235,15 +249,18 @@ function stepWorld(state, dt, move, sprint, click, shot) {
     state.ball.vy = carrier.vy;
     // A tackle: an opponent close enough to the ball — or to the carrier
     // themselves — knocks it loose. Without this a carrier could walk the ball
-    // into the net past the keeper.
+    // into the net past the keeper. The radii are tight on purpose: with
+    // eleven a side the pitch is crowded, and a generous tackle turns every
+    // dribble into a pinball. The knock is soft, so the ball stays in play
+    // instead of flying to the stands.
     for (const foe of state.players) {
       if (foe.team === carrier.team) continue;
       const dBall = Math.hypot(state.ball.x - foe.x, state.ball.y - foe.y);
       const dCarrier = Math.hypot(carrier.x - foe.x, carrier.y - foe.y);
-      if (dBall < PLAYER.radius + BALL.radius + 12 || dCarrier < PLAYER.radius * 2) {
+      if (dBall < PLAYER.radius + BALL.radius + 6 || dCarrier < PLAYER.radius * 1.5) {
         state.ball.owner = null;
-        state.ball.vx = (state.ball.x - foe.x) * 9;
-        state.ball.vy = (state.ball.y - foe.y) * 9;
+        state.ball.vx = (state.ball.x - foe.x) * 6;
+        state.ball.vy = (state.ball.y - foe.y) * 6;
         state.ball.freeUntil = state.stepCount + 20;
         break;
       }

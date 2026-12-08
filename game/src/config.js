@@ -58,8 +58,10 @@ export const BALL = {
 /** Shooting: holding Space charges the shot; the bar fills over this long. */
 export const SHOOT = {
   chargeSeconds: 0.9,
-  /** Inside this distance of the goal a shot is aimed at a corner. */
-  closeRange: 320,
+  /** Inside this distance of the goal a shot is aimed at a corner. With
+   * eleven a side the press arrives early, so carriers shoot from further
+   * out rather than being tackled on the edge of the box. */
+  closeRange: 380,
   /** The keeper covers this much of the goal mouth on a dive. */
   keeperReach: 74,
 };
@@ -73,7 +75,7 @@ export const TEAMS = [
     shirtDark: '#9c171d',
     shorts: '#ffffff',
     socks: '#d6262e',
-    skin: ['#f2c89b', '#e8b07e', '#c98d5f', '#8a5a33', '#f2c89b'],
+    skin: ['#f2c89b', '#e8b07e', '#c98d5f', '#8a5a33', '#f2c89b', '#e8b07e', '#c98d5f', '#8a5a33', '#f2c89b', '#e8b07e', '#c98d5f'],
   },
   {
     name: 'Komodo',
@@ -82,23 +84,29 @@ export const TEAMS = [
     shirtDark: '#123a7d',
     shorts: '#f5c518',
     socks: '#1d4e9e',
-    skin: ['#e8b07e', '#f2c89b', '#8a5a33', '#c98d5f', '#e8b07e'],
+    skin: ['#e8b07e', '#f2c89b', '#8a5a33', '#c98d5f', '#e8b07e', '#f2c89b', '#8a5a33', '#c98d5f', '#e8b07e', '#f2c89b', '#8a5a33'],
   },
 ];
 
 /**
- * Where each outfield player stands at kick-off, as a fraction of the pitch from
- * their own goal (x) and across it (y). Index 0 is the keeper, then defenders,
- * then forwards. The away team mirrors these spots. The kick-off taker stands
- * by the centre spot, and the forwards start behind it: a kick-off is a
- * build-up, not a two-second sprint at the goal.
+ * Where each player stands at kick-off, as a fraction of the pitch from their
+ * own goal (x) and across it (y). Index 0 is the keeper, then the back four,
+ * the midfield four, then the two strikers: a 4-4-2. The away team mirrors
+ * these spots. The kick-off taker stands by the centre spot, and the strikers
+ * start behind it: a kick-off is a build-up, not a two-second sprint at the goal.
  */
 export const FORMATION = [
   { x: 0.045, y: 0.5, role: 'keeper' },
-  { x: 0.26, y: 0.24, role: 'defender' },
-  { x: 0.26, y: 0.76, role: 'defender' },
-  { x: 0.47, y: 0.5, role: 'forward' },
-  { x: 0.42, y: 0.68, role: 'forward' },
+  { x: 0.2, y: 0.14, role: 'defender' },
+  { x: 0.17, y: 0.36, role: 'defender' },
+  { x: 0.17, y: 0.64, role: 'defender' },
+  { x: 0.2, y: 0.86, role: 'defender' },
+  { x: 0.38, y: 0.14, role: 'midfielder' },
+  { x: 0.36, y: 0.38, role: 'midfielder' },
+  { x: 0.36, y: 0.62, role: 'midfielder' },
+  { x: 0.38, y: 0.86, role: 'midfielder' },
+  { x: 0.47, y: 0.44, role: 'forward' },
+  { x: 0.47, y: 0.58, role: 'forward' },
 ];
 
 /** Colours of the ground, lines and stands. */

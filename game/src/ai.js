@@ -91,6 +91,21 @@ export function decidePlayer(state, me, hasBall, controlled) {
       return { x: 0, y: 0 };
     }
     me.holdSteps = 0;
+    // A loose ball rolling toward the goal is the keeper's to collect: come
+    // out and trap it before it crosses the line. Only for slow balls — a
+    // shot is faster than any keeper, and the parry on the line is the save
+    // for that. Without this, a through ball that beats its receiver rolls
+    // in untouched.
+    if (!ball.owner) {
+      const goalX = direction === 1 ? PITCH.x : PITCH.x + PITCH.width;
+      const goalY = PITCH.y + PITCH.height / 2;
+      const dGoal = Math.hypot(goalX - ball.x, goalY - ball.y);
+      const speed = Math.hypot(ball.vx, ball.vy);
+      const headingIn = direction === 1 ? ball.vx < -50 : ball.vx > 50;
+      if (dGoal < 260 && speed < 450 && (headingIn || dGoal < 150)) {
+        return steerToward(me, { x: ball.x, y: ball.y });
+      }
+    }
     // A carrier bearing down on the goal gets rushed: the keeper comes out to
     // cut the angle — standing between the carrier and the goal, off the line
     // — instead of waiting to be walked past. They cover the near post; a
@@ -139,6 +154,16 @@ export function decidePlayer(state, me, hasBall, controlled) {
 
   if (hasBall) {
     if (ball.owner === me) {
+      // The kick-off: pass back to a midfielder instead of dribbling into
+      // the press. The taker spends this flag on their first touch.
+      if (state.kickoffTaker === me) {
+        state.kickoffTaker = null;
+        const mate = bestBackwardTarget(state, me);
+        if (mate) {
+          passTo(state, me, mate);
+          return { x: 0, y: 0 };
+        }
+      }
       // Carry the ball: dribble at the goal, pass when pressed, shoot in range.
       const goalX = direction === 1 ? PITCH.x + PITCH.width : PITCH.x;
       const goalY = PITCH.y + PITCH.height / 2;
@@ -220,6 +245,30 @@ function nearestOpponent(state, player) {
     if (d < bestDistance) {
       bestDistance = d;
       best = other;
+    }
+  }
+  return best;
+}
+
+/** The teammate best placed to receive a pass back: behind, open and near. */
+function bestBackwardTarget(state, passer) {
+  const direction = attackDirection(passer.team, state.half);
+  let best = null;
+  let bestScore = -Infinity;
+  for (const mate of state.players) {
+    if (mate.team !== passer.team || mate === passer || mate.slot === 0) continue;
+    const dx = mate.x - passer.x;
+    const dy = mate.y - passer.y;
+    const distance = Math.hypot(dx, dy);
+    if (distance < 40 || distance > 450) continue;
+    const backward = -dx * direction;
+    if (backward < 0) continue;
+    const foeNear = nearestOpponent(state, mate);
+    const foeDistance = foeNear ? Math.hypot(foeNear.x - mate.x, foeNear.y - mate.y) : 999;
+    const score = backward * 1.0 + foeDistance * 0.8 - distance * 0.3;
+    if (score > bestScore) {
+      bestScore = score;
+      best = mate;
     }
   }
   return best;

@@ -66,7 +66,7 @@ export function stageShot(name, world) {
     // the keeper cannot reach, played forward until it crosses the line.
     world.reset();
     world.state.screen = 'play';
-    const shooter = world.state.players.find((p) => p.team === 0 && p.slot === 4);
+    const shooter = world.state.players.find((p) => p.team === 0 && p.slot === 9);
     const keeper = world.state.players.find((p) => p.team === 1 && p.slot === 0);
     keeper.y = world.state.ball.y + 220;
     shooter.x = 880;
